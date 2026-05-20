@@ -18,7 +18,9 @@ require 'capistrano/addon/fm'
 
 ### this will add new tasks for `cap` command
 #### addon related commands (no stage needed):
+    cap fm:version                                      Will output this readme file
     cap fm:readme                                       Will output this readme file
+    cap fm:readme:tasks                                 Will output this readme file - only Usage block
 new tasks (example run: cap prod TASK - replace 'prod' with your stage (devel/local/etc))
 #### supervisor related commands:
     cap prod supervisor:start                           Will run supervisorctl `start all`
@@ -59,6 +61,8 @@ new tasks (example run: cap prod TASK - replace 'prod' with your stage (devel/lo
     cap prod system:disk_space: all|df|zfs|btrfs
     cap prod system:connections:count: total|per_address|via_ss
 #### env-with-secrets:
+    cap prod env:set                                         Will set server's .env.smth file to server's .env and decrypt
+    cap prod env:set:diff                                    Will run `diff` command to server's .env versus server's .env.smth - decrypted
     cap prod env:upload                                      Will upload .env file to server and decrypt
     cap prod env:upload:diff                                 Will run `diff` command to server's .env versus local .env - decrypted
     cap prod env:local:encrypt_file                          Will encrypt `cap-secrets-LOCAL.txt` to `ap-secrets.enc.b64`

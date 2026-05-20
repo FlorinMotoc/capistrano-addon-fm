@@ -18,6 +18,14 @@ module Capistrano
 end
 
 namespace 'fm' do
+  task 'version' do
+    run_locally do
+      gem_root = File.expand_path('./', __dir__)
+      Dir.chdir(gem_root) do
+        system('cat fm/version.rb | grep VERSION')
+      end
+    end
+  end
   task 'readme' do
     run_locally do
       gem_root = File.expand_path('../../../', __dir__)

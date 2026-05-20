@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [0.1.4] - 2026-06-20
+### Added
+- add `cap fm:version` task that will output addon readme file 
+- env-with-secrets : add 2 new tasks : `env:set` and `env:set:diff` - same as `env:upload`/`env:upload:diff` but with remote instead of local .env.smth file
+
 ## [0.1.3] - 2025-08-26
 ### Added
 - fix env-with-secrets : fix release_path (latest)

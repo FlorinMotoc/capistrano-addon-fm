@@ -7,6 +7,24 @@ namespace "env" do
   set :default_file_to_decrypt, 'cap-secrets.enc.b64'
   set :default_encryption_key_file, 'cap-secrets-encryption-key-LOCAL.txt'
 
+
+  # set .env to server (.env.tmp copied to .env)
+  task "set" do
+    invoke "env:set_remote_env_file"
+    invoke! "env:decrypt_remote_env_tmp_file"
+    on roles(:app) do
+      execute "cd #{shared_path} && cp .env.tmp .env", raise_on_non_zero_exit: false
+    end
+  end
+  # compares server .env with server .env (via .env.tmp)
+  task "set:diff" do
+    invoke "env:set_remote_env_file"
+    invoke! "env:decrypt_remote_env_tmp_file"
+    on roles(:app) do
+      execute "cd #{shared_path} && diff .env .env.tmp", raise_on_non_zero_exit: false
+    end
+  end
+
   # uploads .env to server (.env.tmp copied to .env)
   task "upload" do
     invoke! "env:local:check:files:exist"
@@ -33,6 +51,13 @@ namespace "env" do
       else
         upload! "#{host.properties.env_file_location}", "#{shared_path}/.env.tmp"
       end
+    end
+  end
+  # set remote env to server (.env.tmp) - does not decrypt
+  task "set_remote_env_file" do
+    on roles(:app) do |host|
+      latest_release_path = "#{shared_path.sub(/shared$/, 'releases')}/#{capture("ls -1 #{shared_path.sub(/shared$/, 'releases')} | sort -r | head -n 1").strip}"
+      execute "cp #{latest_release_path}/#{host.properties.env_file_location} #{shared_path}/.env.tmp"
     end
   end
   # decrypt .env file on server (encrypted .env.tmp to decrypted .env.tmp)

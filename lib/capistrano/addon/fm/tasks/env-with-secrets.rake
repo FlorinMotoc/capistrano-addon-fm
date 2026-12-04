@@ -76,7 +76,7 @@ namespace "env" do
       env_file = capture(:cat, "#{shared_path}/.env.tmp")
 
       # Read the encryption key from the local file
-      encryption_key = File.read(encryption_key_file).strip
+      encryption_key = File.read(File.expand_path(encryption_key_file, use_local_path)).strip
 
       # Decode and decrypt cap-secrets.enc.b64 into a temporary file cap-secrets-tmp.txt
       execute "base64 -d #{use_local_full_path}/#{base64_file} > #{shared_path}/#{encrypted_file} && openssl enc -aes-256-cbc -d -pbkdf2 -in #{shared_path}/#{encrypted_file} -out #{shared_path}/#{decrypted_file_tmp} -pass pass:#{encryption_key}"

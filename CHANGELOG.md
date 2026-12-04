@@ -1,7 +1,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## [0.1.6] - 
+## [0.1.7] - 
+
+## [0.1.6] - 2026-12-04
+### Fixed
+- fixed env-with-secrets; can now be used with custom paths for secrets
 
 ## [0.1.5] - 2026-12-04 
 ### Added

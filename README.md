@@ -43,7 +43,10 @@ new tasks (example run: cap prod TASK - replace 'prod' with your stage (devel/lo
     cap prod fpm:reload
     cap prod fpm:restart
     cap prod fpm:status
-    cap prod fpm:cfg:show                               Run `cat /etc/php/8.2/fpm/pool.d/www.conf | egrep -v '^ *(#|;|$)'`
+    cap prod fpm:cfg:show                                   Run all 3 show : ini + fpm + www
+    cap prod fpm:cfg:show:ini                               Run `cat /etc/php/{USE_PHP_VERSION}/fpm/php.ini | egrep -v '^ *(#|;|$)'`
+    cap prod fpm:cfg:show:fpm                               Run `cat /etc/php/{USE_PHP_VERSION}/fpm/php-fpm.conf | egrep -v '^ *(#|;|$)'`
+    cap prod fpm:cfg:show:www                               Run `cat /etc/php/{USE_PHP_VERSION}/fpm/pool.d/www.conf | egrep -v '^ *(#|;|$)'`
 #### system related commands:
     cap prod php                                        Run 'php -v'
     cap prod composer                                   Run 'composer --version'
@@ -83,10 +86,11 @@ Following variables are available to be changed (shown with defaults)
 
 ```ruby
 # env-with-secrets
-set :local_path, './'
-set :file_to_encrypt, 'cap-secrets-LOCAL.txt'
-set :file_to_decrypt, 'cap-secrets.enc.b64'
-set :encryption_key_file, 'cap-secrets-encryption-key-LOCAL.txt'
+set :local_path, './' # optional; default if not set; store/search files in project root
+# set :local_path, './secrets/some_dir' # store files in another project directory
+set :file_to_encrypt, 'cap-secrets-LOCAL.txt' # optional; default if not set
+set :file_to_decrypt, 'cap-secrets.enc.b64' # optional; default if not set
+set :encryption_key_file, 'cap-secrets-encryption-key-LOCAL.txt' # optional; default if not set
 # php-fpm
 set :USE_PHP_VERSION, "8.4"
 ```

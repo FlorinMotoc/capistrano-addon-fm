@@ -1,6 +1,14 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [0.1.6] - 
+
+## [0.1.5] - 2026-12-04 
+### Added
+- add new fpm tasks: read fpm configs without comments: php.ini, php-fpm.conf, www.conf
+### Fixed
+- fixed env-with-secrets; can now be used with custom paths for secrets
+
 ## [0.1.4] - 2026-06-20
 ### Added
 - add `cap fm:version` task that will output addon readme file 

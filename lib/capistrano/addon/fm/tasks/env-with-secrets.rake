@@ -46,7 +46,7 @@ namespace "env" do
   # upload local env to server (.env.tmp) - does not decrypt
   task "upload_local_env_file" do
     on roles(:app) do |host|
-      if !File.exists?("#{host.properties.env_file_location}")
+      if !File.exist?("#{host.properties.env_file_location}")
         puts "local env file `#{host.properties.env_file_location}` does not exist. skipping .env file upload!"
       else
         upload! "#{host.properties.env_file_location}", "#{shared_path}/.env.tmp"
@@ -63,11 +63,14 @@ namespace "env" do
   # decrypt .env file on server (encrypted .env.tmp to decrypted .env.tmp)
   task "decrypt_remote_env_tmp_file" do
     on roles(:app) do
+      use_local_path = fetch(:local_path, fetch(:default_local_path))
+      latest_release_path = "#{shared_path.sub(/shared$/, 'releases')}/#{capture("ls -1 #{shared_path.sub(/shared$/, 'releases')} | sort -r | head -n 1").strip}"
+      use_local_full_path = File.expand_path(use_local_path.to_s.sub(%r{\A/+}, ''), latest_release_path)
       encryption_key_file = fetch(:encryption_key_file, fetch(:default_encryption_key_file))
       base64_file = fetch(:file_to_decrypt, fetch(:default_file_to_decrypt))
+      base64_file = File.basename(base64_file)
       encrypted_file = base64_file.gsub('.b64', '')
       decrypted_file_tmp = "cap-secrets-tmp.txt"
-      latest_release_path = "#{shared_path.sub(/shared$/, 'releases')}/#{capture("ls -1 #{shared_path.sub(/shared$/, 'releases')} | sort -r | head -n 1").strip}"
 
       # Read the .env file
       env_file = capture(:cat, "#{shared_path}/.env.tmp")
@@ -76,7 +79,7 @@ namespace "env" do
       encryption_key = File.read(encryption_key_file).strip
 
       # Decode and decrypt cap-secrets.enc.b64 into a temporary file cap-secrets-tmp.txt
-      execute "base64 -d #{latest_release_path}/#{base64_file} > #{shared_path}/#{encrypted_file} && openssl enc -aes-256-cbc -d -pbkdf2 -in #{shared_path}/#{encrypted_file} -out #{shared_path}/#{decrypted_file_tmp} -pass pass:#{encryption_key}"
+      execute "base64 -d #{use_local_full_path}/#{base64_file} > #{shared_path}/#{encrypted_file} && openssl enc -aes-256-cbc -d -pbkdf2 -in #{shared_path}/#{encrypted_file} -out #{shared_path}/#{decrypted_file_tmp} -pass pass:#{encryption_key}"
 
       # Read the secrets from the temporary cap-secrets-tmp.txt file
       secrets = {}
